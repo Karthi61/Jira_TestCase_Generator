@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QA Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="QA Copilot home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7.5 3.5h9A4.5 4.5 0 0 1 21 8v8a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16V8a4.5 4.5 0 0 1 4.5-4.5Z"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+        </span>
+        <span>QA Copilot</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="generator">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="19" r="2"/></svg>
+          <span>Test generator</span>
+        </button>
+        <button class="nav-item" data-view="scenarios">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="19" r="2"/></svg>
+          <span>Test scenarios</span>
+        </button>
+        <button class="nav-item" data-view="testcases">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>
+          <span>Test cases</span>
+        </button>
+        <button class="nav-item" data-view="review">
+          <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>
+          <span>Review & export</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="profile-button" type="button">
+          <span class="avatar">QA</span>
+          <span class="profile-copy"><strong>QA Workspace</strong><small>Local session</small></span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">JIRA TO XLSX</p>
+          <h1 id="pageTitle">Test Case Generator</h1>
+        </div>
+        <button class="icon-button" id="themeButton" type="button" aria-label="Toggle theme">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c-5 0-9-4-9-9Z"/></svg>
+        </button>
+      </header>
+
+      <section class="view active" id="generatorView">
+        <div class="workspace">
+          <div class="panel story-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">SOURCE</p>
+                <h2>User story</h2>
+              </div>
+              <span class="status-chip" id="sourceStatus">DRAFT</span>
+            </div>
+
+            <label class="field-label" for="jiraInput">Jira issue</label>
+            <div class="issue-row">
+              <input id="jiraInput" type="text" value="" placeholder="https://company.atlassian.net/browse/PAY-482" />
+              <button class="secondary-button" id="fetchButton" type="button">
+                <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v6h-6"/></svg>
+                Fetch
+              </button>
+            </div>
+
+            <label class="field-label" for="storyTitle">Story title</label>
+            <input id="storyTitle" type="text" value="" placeholder="Fetched from Jira or enter manually" />
+
+            <label class="field-label" for="storyText">Acceptance criteria</label>
+            <textarea id="storyText" rows="11" placeholder="Fetched Jira description or manually enter acceptance criteria"></textarea>
+
+            <button class="primary-button" id="generateButton" type="button">
+              <svg viewBox="0 0 24 24"><path d="m12 3 1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
+              Generate test cases
+            </button>
+          </div>
+
+          <div class="panel results-panel">
+            <div class="panel-heading results-heading">
+              <div>
+                <p class="section-kicker">GENERATED OUTPUT</p>
+                <h2>Test scenarios <span id="testCount">0</span></h2>
+              </div>
+              <button class="secondary-button compact" id="exportButton" type="button">
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>
+                Export
+              </button>
+            </div>
+
+            <div id="requirementSummary" class="requirement-summary">
+              <p>Fetch or enter a Jira requirement, then generate test scenarios.</p>
+            </div>
+            <div class="test-list" id="testList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="scenariosView">
+        <div class="panel table-panel">
+          <div class="table-toolbar">
+            <div><p class="section-kicker">GENERATED OUTPUT</p><h2>Test Scenarios</h2></div>
+            <input class="table-search" id="scenarioSearch" type="search" placeholder="Search scenarios..." />
+          </div>
+          <div class="table-wrap">
+            <table id="scenarioTable">
+              <thead><tr>
+                <th data-sort="id">ID</th><th data-sort="title">Title</th><th data-sort="description">Description</th>
+                <th data-sort="type">Type</th><th data-sort="requirementIds">Requirement</th><th data-sort="priority">Priority</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="testcasesView">
+        <div class="panel table-panel">
+          <div class="table-toolbar">
+            <div><p class="section-kicker">EXECUTION READY</p><h2>Test Cases</h2></div>
+            <input class="table-search" id="testCaseSearch" type="search" placeholder="Search test cases..." />
+          </div>
+          <div class="table-wrap">
+            <table id="testCaseTable">
+              <thead><tr>
+                <th data-sort="id">ID</th><th data-sort="scenarioId">Scenario</th><th data-sort="title">Title</th>
+                <th data-sort="preconditions">Preconditions</th><th data-sort="testData">Test Data</th>
+                <th data-sort="steps">Steps</th><th data-sort="expectedResult">Expected Result</th>
+                <th data-sort="priority">Priority</th><th data-sort="type">Type</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="reviewView">
+        <div class="review-grid">
+          <div class="panel review-panel">
+            <div class="panel-heading"><div><p class="section-kicker">REQUIREMENT</p><h2>Requirement Details</h2></div></div>
+            <div id="requirementDetails" class="requirement-details"></div>
+          </div>
+          <div class="panel review-panel">
+            <div class="panel-heading"><div><p class="section-kicker">SIGN-OFF</p><h2>Review Notes</h2></div>
+              <button class="secondary-button compact" id="addNoteButton" type="button">Add note</button>
+            </div>
+            <div class="table-wrap">
+              <table id="reviewTable"><thead><tr><th>ID</th><th>Topic</th><th>Note</th><th>Status</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+        <button class="primary-button export-large" id="reviewExportButton" type="button">Export real XLSX workbook</button>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
